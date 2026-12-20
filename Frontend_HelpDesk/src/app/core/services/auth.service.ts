@@ -4,19 +4,19 @@ import { CompteDemo, RoleDemo, SessionUtilisateur } from '../models/session-util
 /** Comptes fictifs uniquement destinés à tester les trois rôles de l'interface. */
 export const COMPTES_DEMO: readonly CompteDemo[] = [
   {
-    nomComplet: 'Utilisateur Demandeur',
+    nomComplet: 'Salma Benali',
     role: 'DEMANDEUR',
     email: 'demandeur@helpdesk.local',
     motDePasse: 'Demandeur123!',
   },
   {
-    nomComplet: 'Technicien Démo',
+    nomComplet: 'Yassine El Mansouri',
     role: 'TECHNICIEN',
     email: 'technicien@helpdesk.local',
     motDePasse: 'Technicien123!',
   },
   {
-    nomComplet: 'Administrateur Démo',
+    nomComplet: 'Imane Berrada',
     role: 'ADMINISTRATEUR',
     email: 'admin@helpdesk.local',
     motDePasse: 'Admin123!',

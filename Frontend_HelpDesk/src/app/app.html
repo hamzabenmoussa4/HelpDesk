@@ -1,44 +1,70 @@
 <!-- Cadre commun affiché sur toutes les pages de l'application. -->
 <div class="application" [class.login-mode]="estPageLogin()">
   <aside class="sidebar">
-    <a class="brand" routerLink="/dashboard" aria-label="Accueil HelpDesk">
-      <span class="brand-icon">H</span>
-      <span><strong>HelpDesk</strong><small>Gestion des incidents</small></span>
-    </a>
-    <p class="navigation-title">ESPACE DE TRAVAIL</p>
-    <nav aria-label="Navigation principale">
+    <img class="sidebar-photo" src="/images/helpdesk-sidebar.jpg" alt="" aria-hidden="true" />
+      <a class="brand" routerLink="/dashboard" aria-label="HelpDesk — tableau de bord">
+        <svg class="brand-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 45 15v18L24 45 3 33V15L24 3Z"/><path d="M15 25v-2a9 9 0 0 1 18 0v2M15 24h4v9h-4zM29 24h4v9h-4zM33 30c0 4-3 6-7 6"/></svg>
+        <span><strong>HelpDesk</strong><small>ASSISTANCE INTERNE</small></span>
+      </a>
+    <div class="navigation-panel">
+      <p class="navigation-title">ESPACE DE TRAVAIL</p>
+      <nav aria-label="Navigation principale">
       <a
         routerLink="/dashboard"
         routerLinkActive="active"
         [routerLinkActiveOptions]="{ exact: true }"
-        ><span class="nav-icon">⌂</span> Tableau de bord</a
+        ><span class="nav-icon">▦</span> Vue générale</a
       >
-      <a routerLink="/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets</a>
+      <a routerLink="/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets & alertes</a>
       <a routerLink="/categories" routerLinkActive="active"
         ><span class="nav-icon">▦</span> Catégories</a
       >
+      @if (estAdministrateur()) {
       <a routerLink="/utilisateurs" routerLinkActive="active"
         ><span class="nav-icon">♙</span> Utilisateurs</a
       >
-      <a routerLink="/login" routerLinkActive="active">
-        <span class="nav-icon">↪</span> Connexion
-      </a>
-    </nav>
-    <div class="sidebar-footer">
-      @if (session(); as utilisateur) {
-        <span class="status-dot"></span>
-        <span class="session-user"
-          >{{ utilisateur.nomComplet }}<small>{{ utilisateur.role }}</small></span
-        >
-        <button class="logout-button" type="button" (click)="deconnecter()">Déconnexion</button>
       }
+      </nav>
     </div>
   </aside>
   <main class="main-area">
     <header class="topbar">
-      <span>HelpDesk <span class="breadcrumb-separator">/</span> {{ pageTitle() }}</span>
-      <span class="environment-badge">ENVIRONNEMENT DE DÉVELOPPEMENT</span>
+      <label class="quick-search">
+        <svg class="toolbar-svg search-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"/><path d="m16 16 4 4"/></svg>
+        <input type="search" placeholder="Recherche rapide" aria-label="Recherche rapide" [value]="searchTerm()" (input)="updateSearch($event)" (keydown.enter)="rechercheRapide()" />
+        @if (searchTerm()) {
+          <span class="search-results">
+            @for (resultat of searchResults(); track resultat.path) {
+              <a [routerLink]="resultat.path" (click)="searchTerm.set('')">{{ resultat.label }}</a>
+            }
+            @if (searchResults().length === 0) { <span>Aucune rubrique trouvée</span> }
+          </span>
+        }
+      </label>
+      <div class="topbar-tools">
+        <button class="weather-button" type="button" (click)="chargerMeteo()" [disabled]="weatherBusy()" title="Afficher la météo selon votre localisation"><svg class="toolbar-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10.2a7.5 7.5 0 0 0-14.7 1.5A4.6 4.6 0 0 0 6 20h13a4 4 0 0 0 1-7.9"/><path d="M8 4.5 7 3m5-1v2m5 .5 1-1.5"/></svg><span>{{ weather() }}</span></button>
+        <span class="date-time"><svg class="toolbar-svg calendar-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9h17"/></svg><span>{{ now() | date:'EEEE d MMMM y':'':'fr-FR' }}</span><strong>{{ now() | date:'HH:mm':'':'fr-FR' }}</strong></span>
+        <div #profileArea class="profile-menu-wrap">
+          <button class="profile-trigger" type="button" (click)="basculerProfil()" [attr.aria-expanded]="profileOpen()" aria-haspopup="true" aria-label="Informations du compte">
+            <span class="topbar-avatar">{{ session()?.nomComplet?.charAt(0) || 'H' }}</span><span class="profile-name">{{ session()?.nomComplet || 'Équipe support' }}</span><svg class="profile-chevron" viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>
+          </button>
+          @if (profileOpen()) {
+            <section class="profile-popover" aria-label="Informations du compte">
+              <p class="profile-overline">COMPTE CONNECTÉ</p>
+              <strong>{{ session()?.nomComplet || 'Équipe support' }}</strong>
+              <span>{{ session()?.email }}</span>
+              <span class="profile-role">{{ roleAffiche() }}</span>
+              <button class="profile-logout" type="button" (click)="deconnecter()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H5v16h5M14 8l4 4-4 4m4-4H9"/></svg>Se déconnecter</button>
+            </section>
+          }
+        </div>
+      </div>
     </header>
+    <section class="workspace-banner" aria-label="Portail d’assistance">
+      <img class="workspace-photo" src="/images/dashboard-panel-fond.jpg" alt="" aria-hidden="true" />
+      <div><p>PORTAIL D’ASSISTANCE</p><h1>Centre de support informatique</h1><span>Demandes, équipe et ressources réunies au même endroit.</span></div>
+      @if (estPageDashboard()) { <a routerLink="/tickets" class="banner-action"><span aria-hidden="true">＋</span> Créer une demande</a> }
+    </section>
     <section class="page-content"><router-outlet /></section>
   </main>
 </div>

@@ -9,7 +9,7 @@
 }
 .eyebrow {
   margin: 0 0 7px;
-  color: #648276;
+  color: #74776c;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1px;
@@ -21,13 +21,13 @@ p {
 }
 h1 {
   margin-bottom: 7px;
-  color: #17283e;
+  color: #2d332d;
   font-size: 29px;
   letter-spacing: -0.5px;
 }
 .subtitle {
   margin: 0;
-  color: #728096;
+  color: #74776c;
   font-size: 13px;
 }
 .total-badge {
@@ -60,7 +60,7 @@ h1 {
 .card-heading h2,
 .list-heading h2 {
   margin: 0;
-  color: #203249;
+  color: #353b33;
   font-size: 17px;
 }
 .form-fields {
@@ -87,7 +87,7 @@ h1 {
   border: 1px solid #dfe5ec;
   border-radius: 6px;
   outline: none;
-  color: #26384d;
+  color: #353b33;
   background: #fff;
   font-size: 12px;
   font-weight: 400;
@@ -95,7 +95,7 @@ h1 {
 .field input:focus,
 .field textarea:focus,
 .filter-label select:focus {
-  border-color: #62ad96;
+  border-color: #87977a;
   box-shadow: 0 0 0 3px rgb(98 173 150 / 13%);
 }
 .field textarea {
@@ -110,12 +110,12 @@ h1 {
   align-items: center;
   gap: 7px;
   margin-top: 24px;
-  color: #526176;
+  color: #74776c;
   font-size: 11px;
   white-space: nowrap;
 }
 .active-field input {
-  accent-color: #328b70;
+  accent-color: #66785f;
 }
 .form-actions {
   display: flex;
@@ -137,14 +137,14 @@ h1 {
 }
 .primary {
   color: #fff;
-  background: #287d68;
+  background: #66785f;
 }
 .primary:hover:not(:disabled) {
-  background: #206b59;
+  background: #52654f;
 }
 .secondary {
   border: 1px solid #dfe5ec;
-  color: #526176;
+  color: #74776c;
   background: #fff;
 }
 .notice {
@@ -174,7 +174,7 @@ h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #728096;
+  color: #74776c;
   font-size: 11px;
 }
 .filter-label select {
@@ -212,7 +212,7 @@ tr:hover td {
   background: #fbfcfd;
 }
 .name-cell {
-  color: #26384d;
+  color: #353b33;
   font-weight: 700;
 }
 .description-cell {
@@ -241,7 +241,7 @@ tr:hover td {
 .text-button {
   padding: 4px 6px;
   border: 0;
-  color: #287d68;
+  color: #66785f;
   background: transparent;
   cursor: pointer;
   font-size: 10px;

@@ -1,67 +1,36 @@
-<!-- Cette vue utilise les signaux du composant pour afficher l'état de l'API. -->
-<div class="welcome-row">
-  <div>
-    <p class="eyebrow">VOTRE ESPACE DE TRAVAIL</p>
-    <h1>Tableau de bord</h1>
-    @if (utilisateur(); as compte) {
-      <p class="subtitle">
-        Bonjour {{ compte.nomComplet }} — session de démonstration : {{ compte.role }}.
-      </p>
-    } @else {
-      <p class="subtitle">Suivez et gérez les incidents informatiques de votre équipe.</p>
+<section class="dashboard">
+  <div class="section-heading">
+    <div><p class="section-kicker">ACCÈS RAPIDES</p><h2>Opérations support</h2></div>
+  </div>
+  <section class="module-grid" [class.two-cards]="!estAdministrateur()" aria-label="Opérations support">
+    <a class="module-card tickets-card" routerLink="/tickets">
+      <img class="card-photo" src="/images/helpdesk-tickets.jpg" alt="" aria-hidden="true" />
+      <span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"/><path d="M14 4v4h4M9 12h6M9 16h6"/></svg></span>
+      <span class="module-content"><strong>Tickets & alertes</strong><small>Créer une demande et suivre son avancement.</small></span><span class="module-arrow" aria-hidden="true">→</span>
+    </a>
+    <a class="module-card categories-card" routerLink="/categories">
+      <img class="card-photo" src="/images/helpdesk-equipment.jpg" alt="" aria-hidden="true" />
+      <span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h6v6H4zM14 5.5h6v6h-6zM4 15.5h6v4H4zM14 15.5h6v4h-6z"/></svg></span>
+      <span class="module-content"><strong>Domaines de support</strong><small>Parcourir les types de demandes pris en charge.</small></span><span class="module-arrow" aria-hidden="true">→</span>
+    </a>
+    @if (estAdministrateur()) {
+    <a class="module-card users-card" routerLink="/utilisateurs">
+      <img class="card-photo" src="/images/helpdesk-team.jpg" alt="" aria-hidden="true" />
+      <span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.8M17 14a5 5 0 0 1 3.5 4.8"/></svg></span>
+      <span class="module-content"><strong>Équipe</strong><small>Consulter les comptes et les accès.</small></span><span class="module-arrow" aria-hidden="true">→</span>
+    </a>
     }
-  </div>
-  <span class="date-chip">HelpDesk · Développement</span>
-</div>
+  </section>
 
-<section class="connection-card" aria-live="polite">
-  <div class="connection-icon">↔</div>
-  <div class="connection-copy">
-    <p class="card-label">CONNEXION AU BACKEND</p>
-    @if (enChargement()) {
-      <h2>Vérification en cours…</h2>
-      <p>Angular contacte l’API Spring Boot.</p>
-    } @else if (resultat(); as api) {
-      <h2 class="success-title">API disponible</h2>
-      <p>{{ api.application }} répond avec le statut « {{ api.status }} ».</p>
-    } @else {
-      <h2 class="error-title">Connexion impossible</h2>
-      <p>{{ erreur() }}</p>
-    }
+  <div class="section-heading metrics-heading">
+    <div><p class="section-kicker">INDICATEURS CLÉS</p><h2>Activité du support</h2></div>
+    <span class="service-state" [class.service-offline]="!enChargement() && resultat() === null"><i></i>{{ enChargement() ? 'Actualisation…' : resultat() ? 'Service opérationnel' : 'Service indisponible' }}</span>
   </div>
-  <span class="connection-pill" [class.connected]="resultat() !== null">{{
-    resultat() ? 'CONNECTÉE' : enChargement() ? 'EN COURS' : 'HORS LIGNE'
-  }}</span>
+  <section class="metrics-grid" aria-label="Indicateurs d’activité">
+    <article class="metric-card"><img class="metric-photo" src="/images/helpdesk-total.jpg" alt="" aria-hidden="true" /><span class="metric-label">Demandes enregistrées</span><strong>{{ totalDemandes() }}</strong><span class="metric-foot">Toutes les demandes</span></article>
+    <article class="metric-card"><img class="metric-photo" src="/images/pexels-kindelmedia-7688191.jpg" alt="" aria-hidden="true" /><span class="metric-label">À traiter</span><strong>{{ ticketsOuverts() }}</strong><span class="metric-foot">Nouvelles ou en attente</span></article>
+    <article class="metric-card"><img class="metric-photo" src="/images/helpdesk-progress.jpg" alt="" aria-hidden="true" /><span class="metric-label">En cours</span><strong>{{ ticketsEnCours() }}</strong><span class="metric-foot">Prises en charge</span></article>
+    <article class="metric-card"><img class="metric-photo" src="/images/pexels-polina-zimmerman-3747481.jpg" alt="" aria-hidden="true" /><span class="metric-label">Résolues</span><strong>{{ ticketsResolus() }}</strong><span class="metric-foot">Clôturées ou résolues</span></article>
+    <article class="metric-card"><img class="metric-photo" src="/images/pexels-iohichu-39178044.jpg" alt="" aria-hidden="true" /><span class="metric-label">Domaines actifs</span><strong>{{ categoriesActives() }}</strong><span class="metric-foot">Catégories disponibles</span></article>
+  </section>
 </section>
-
-<div class="section-heading">
-  <div>
-    <p class="eyebrow">GESTION</p>
-    <h2>Modules de l’application</h2>
-  </div>
-  <span class="module-count">3 modules</span>
-</div>
-<section class="module-grid" aria-label="Modules HelpDesk">
-  <article class="module-card">
-    <span class="module-icon ticket-icon">▤</span>
-    <p class="module-label">SUIVI DES DEMANDES</p>
-    <h3>Tickets</h3>
-    <p>Déclarer les incidents, suivre leur statut et leur affectation.</p>
-  </article>
-  <article class="module-card">
-    <span class="module-icon category-icon">▦</span>
-    <p class="module-label">CLASSIFICATION</p>
-    <h3>Catégories</h3>
-    <p>Organiser les incidents par domaine pour faciliter leur traitement.</p>
-  </article>
-  <article class="module-card">
-    <span class="module-icon user-icon">♙</span>
-    <p class="module-label">ÉQUIPE</p>
-    <h3>Utilisateurs</h3>
-    <p>Gérer les demandeurs, les techniciens et les administrateurs.</p>
-  </article>
-</section>
-<p class="learning-note">
-  <strong>Étape 1 :</strong> cette page vérifie le trajet du navigateur vers Angular, puis vers
-  l’API Spring Boot.
-</p>

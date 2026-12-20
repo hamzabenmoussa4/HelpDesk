@@ -1,24 +1,5 @@
-/* Styles généraux ; chaque composant garde ses styles dans son propre fichier. */
-* {
-  box-sizing: border-box;
-}
-html {
-  min-width: 320px;
-  min-height: 100%;
-  background: #f5f7fa;
-}
-body {
-  min-width: 320px;
-  min-height: 100vh;
-  margin: 0;
-  color: #26384d;
-  background: #f5f7fa;
-  font-family: Inter, 'Segoe UI', Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
-}
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
+:root { --ink:#302c28; --muted:#776e65; --canvas:#f5f3ed; --surface:#fffefa; --line:#e5e0d5; --sage-green:#66785f; --sage-deep:#34473f; --walnut-brown:#59453a; --amber-glow:#e4a344; --forest:var(--sage-green); --terracotta:var(--walnut-brown); --sand:#e9dfcb; --topbar-bg:#f7f5f0; }
+* { box-sizing:border-box; }
+html { min-width:320px; min-height:100%; background:var(--canvas); }
+body { min-width:320px; min-height:100vh; margin:0; color:var(--ink); background:var(--canvas); font-family:Inter,'Segoe UI',Arial,sans-serif; -webkit-font-smoothing:antialiased; }
+button,input,select,textarea { font:inherit; }

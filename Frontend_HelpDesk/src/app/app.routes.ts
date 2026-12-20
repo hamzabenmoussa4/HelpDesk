@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { authGuard } from './core/guards/auth.guard';
+import { adminGuard, authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
   // Le composant est chargé à la demande lorsque le chemin est sélectionné.
@@ -25,7 +25,7 @@ export const routes: Routes = [
   },
   {
     path: 'utilisateurs',
-    canActivate: [authGuard],
+    canActivate: [adminGuard],
     loadComponent: () => import('./features/users/users').then((m) => m.Users),
   },
   { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
