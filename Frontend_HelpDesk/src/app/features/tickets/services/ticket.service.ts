@@ -3,7 +3,6 @@ import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_BASE_URL } from '../../../core/config/api.config';
 import {
-  HistoriqueRequest,
   HistoriqueTicket,
   StatutTicket,
   Ticket,
@@ -15,6 +14,8 @@ import {
 export class TicketService {
   private readonly http = inject(HttpClient);
   private readonly url = `${API_BASE_URL}/tickets`;
+  notificationCount() { return this.http.get<number>(`${this.url}/notifications`); }
+  techniciens() { return this.http.get<{id:number;nomComplet:string}[]>(`${this.url}/techniciens`); }
   /** Liste tous les tickets ou filtre par statut. */
   lister(statut?: StatutTicket): Observable<Ticket[]> {
     let params = new HttpParams();
@@ -37,8 +38,13 @@ export class TicketService {
   historique(ticketId: number): Observable<HistoriqueTicket[]> {
     return this.http.get<HistoriqueTicket[]>(`${this.url}/${ticketId}/historique`);
   }
-  /** Ajoute une trace immuable à l'historique du ticket. */
-  ajouterEvenement(ticketId: number, demande: HistoriqueRequest): Observable<HistoriqueTicket> {
-    return this.http.post<HistoriqueTicket>(`${this.url}/${ticketId}/historique`, demande);
+  accepter(id: number): Observable<Ticket> {
+    return this.http.post<Ticket>(`${this.url}/${id}/accepter`, {});
+  }
+  refuser(id: number): Observable<Ticket> {
+    return this.http.post<Ticket>(`${this.url}/${id}/refuser`, {});
+  }
+  resoudre(id: number, compteRendu: string): Observable<Ticket> {
+    return this.http.post<Ticket>(`${this.url}/${id}/resoudre`, { compteRendu });
   }
 }

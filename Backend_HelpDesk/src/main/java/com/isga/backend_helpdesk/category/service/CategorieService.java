@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Base64;
+import java.util.Arrays;
 
 /**
  * Étape métier : applique les règles de catégories entre le contrôleur et la base.
@@ -47,6 +49,7 @@ public class CategorieService {
         if (demande.active() != null) {
             categorie.setActive(demande.active());
         }
+        appliquerImage(categorie, demande);
         return versReponse(categorieRepository.save(categorie));
     }
 
@@ -62,6 +65,7 @@ public class CategorieService {
         if (demande.active() != null) {
             categorie.setActive(demande.active());
         }
+        appliquerImage(categorie, demande);
         return versReponse(categorieRepository.save(categorie));
     }
 
@@ -97,7 +101,58 @@ public class CategorieService {
 
     /** Expose uniquement les champs prévus dans la réponse JSON. */
     private CategorieResponse versReponse(Categorie categorie) {
+        String imageUrl = categorie.getImageData() != null
+                ? "/api/categories/" + categorie.getId() + "/image" : categorie.getImagePath();
+        if (imageUrl == null) imageUrl = "/images/categories/generique.svg";
         return new CategorieResponse(
-                categorie.getId(), categorie.getNom(), categorie.getDescription(), categorie.isActive());
+                categorie.getId(), categorie.getNom(), categorie.getDescription(), categorie.isActive(), imageUrl);
+    }
+
+    public record ImageCategorie(byte[] data, String type) {}
+
+    public ImageCategorie obtenirImage(Long id) {
+        Categorie categorie = trouverEntite(id);
+        if (categorie.getImageData() == null) {
+            throw new ResourceNotFoundException("Aucune image téléversée pour cette catégorie.");
+        }
+        return new ImageCategorie(categorie.getImageData(), categorie.getImageType());
+    }
+
+    private void appliquerImage(Categorie categorie, CategorieRequest demande) {
+        String url = demande.imageDataUrl();
+        if (url == null || url.isBlank()) {
+            if (Boolean.TRUE.equals(demande.supprimerImage())) categorie.setImagePath(null);
+            return;
+        }
+        String type;
+        String prefix;
+        if (url.startsWith("data:image/png;base64,")) {
+            type = "image/png"; prefix = "data:image/png;base64,";
+        } else if (url.startsWith("data:image/jpeg;base64,")) {
+            type = "image/jpeg"; prefix = "data:image/jpeg;base64,";
+        } else if (url.startsWith("data:image/webp;base64,")) {
+            type = "image/webp"; prefix = "data:image/webp;base64,";
+        } else {
+            throw new IllegalArgumentException("Formats acceptés pour l’image : PNG, JPEG et WebP.");
+        }
+        byte[] data;
+        try {
+            data = Base64.getDecoder().decode(url.substring(prefix.length()));
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("L’image est invalide.");
+        }
+        if (data.length > 2 * 1024 * 1024 || !signatureValide(data, type)) {
+            throw new IllegalArgumentException("L’image doit être valide et ne pas dépasser 2 Mo.");
+        }
+        categorie.setImage(data, type);
+    }
+
+    private boolean signatureValide(byte[] data, String type) {
+        if (type.equals("image/png")) return data.length >= 8 && Arrays.equals(
+                Arrays.copyOf(data, 8), new byte[]{(byte) 137, 80, 78, 71, 13, 10, 26, 10});
+        if (type.equals("image/jpeg")) return data.length >= 3
+                && data[0] == (byte) 0xff && data[1] == (byte) 0xd8 && data[2] == (byte) 0xff;
+        return data.length >= 12 && new String(data, 0, 4, java.nio.charset.StandardCharsets.US_ASCII).equals("RIFF")
+                && new String(data, 8, 4, java.nio.charset.StandardCharsets.US_ASCII).equals("WEBP");
     }
 }

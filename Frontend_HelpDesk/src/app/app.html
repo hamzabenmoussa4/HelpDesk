@@ -15,9 +15,9 @@
         [routerLinkActiveOptions]="{ exact: true }"
         ><span class="nav-icon">▦</span> Vue générale</a
       >
-      <a routerLink="/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets & alertes</a>
+      <a routerLink="/tickets" routerLinkActive="active"><span class="nav-icon">▤</span> Tickets & alertes @if (notifications() > 0) { <span class="notification-dot" [attr.aria-label]="notifications() + ' notification(s) non résolue(s)'" [title]="notifications() + ' notification(s)'">{{ notifications() > 9 ? '9+' : notifications() }}</span> }</a>
       <a routerLink="/categories" routerLinkActive="active"
-        ><span class="nav-icon">▦</span> Catégories</a
+        ><span class="nav-icon">▦</span> Catégories &amp; matériels</a
       >
       @if (estAdministrateur()) {
       <a routerLink="/utilisateurs" routerLinkActive="active"
@@ -63,7 +63,7 @@
     <section class="workspace-banner" aria-label="Portail d’assistance">
       <img class="workspace-photo" src="/images/dashboard-panel-fond.jpg" alt="" aria-hidden="true" />
       <div><p>PORTAIL D’ASSISTANCE</p><h1>Centre de support informatique</h1><span>Demandes, équipe et ressources réunies au même endroit.</span></div>
-      @if (estPageDashboard()) { <a routerLink="/tickets" class="banner-action"><span aria-hidden="true">＋</span> Créer une demande</a> }
+      @if (estPageDashboard() && peutCreerTicket()) { <a routerLink="/tickets" class="banner-action"><span aria-hidden="true">＋</span> Créer une demande</a> }
     </section>
     <section class="page-content"><router-outlet /></section>
   </main>

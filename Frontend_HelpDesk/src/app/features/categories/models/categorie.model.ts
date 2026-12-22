@@ -4,6 +4,7 @@ export interface Categorie {
   nom: string;
   description: string | null;
   active: boolean;
+  imageUrl: string;
 }
 
 /** Champs envoyés à Spring Boot lors d'une création ou d'une modification. */
@@ -11,4 +12,6 @@ export interface CategorieRequest {
   nom: string;
   description: string;
   active: boolean;
+  imageDataUrl?: string;
+  supprimerImage?: boolean;
 }

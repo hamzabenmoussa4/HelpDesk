@@ -14,12 +14,15 @@ import { UtilisateurService } from './services/utilisateur.service';
 export class Users implements OnInit {
   private readonly builder = inject(FormBuilder);
   private readonly service = inject(UtilisateurService);
-  protected readonly roles: RoleUtilisateur[] = ['DEMANDEUR', 'TECHNICIEN', 'ADMINISTRATEUR'];
+  protected readonly roles: RoleUtilisateur[] = ['UTILISATEUR', 'TECHNICIEN', 'ADMINISTRATEUR'];
+  protected libelleRole(role: RoleUtilisateur): string {
+    return ({ UTILISATEUR: 'Utilisateur', TECHNICIEN: 'Technicien', ADMINISTRATEUR: 'Administrateur' })[role];
+  }
   protected readonly formulaire = this.builder.nonNullable.group({
     nom: ['', [Validators.required, Validators.maxLength(80)]],
     prenom: ['', [Validators.required, Validators.maxLength(80)]],
     email: ['', [Validators.required, Validators.email, Validators.maxLength(180)]],
-    role: ['DEMANDEUR' as RoleUtilisateur, Validators.required],
+    role: ['UTILISATEUR' as RoleUtilisateur, Validators.required],
     actif: [true],
   });
   protected readonly utilisateurs = signal<Utilisateur[]>([]);
@@ -100,7 +103,7 @@ export class Users implements OnInit {
   /** Réinitialise les champs et revient au mode création. */
   protected annuler(): void {
     this.editionId.set(null);
-    this.formulaire.reset({ nom: '', prenom: '', email: '', role: 'DEMANDEUR', actif: true });
+    this.formulaire.reset({ nom: '', prenom: '', email: '', role: 'UTILISATEUR', actif: true });
   }
   /** Désactive le compte sans effacer ses références dans les tickets historiques. */
   protected desactiver(u: Utilisateur): void {

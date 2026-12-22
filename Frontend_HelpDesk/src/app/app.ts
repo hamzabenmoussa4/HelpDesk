@@ -1,10 +1,11 @@
 import { Component, computed, ElementRef, HostListener, inject, signal, ViewChild } from '@angular/core';
 import { DatePipe, registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter, map, startWith, interval } from 'rxjs';
+import { catchError, filter, interval, map, of, startWith, switchMap, timer } from 'rxjs';
 import { AuthService } from './core/services/auth.service';
+import { TicketService } from './features/tickets/services/ticket.service';
 
 registerLocaleData(localeFr);
 
@@ -20,20 +21,30 @@ export class App {
   /** Le routeur donne accès à l'URL courante sans stocker une seconde copie. */
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
+  private readonly ticketService = inject(TicketService);
   protected readonly session = this.auth.session;
   protected readonly estAdministrateur = computed(() => this.session()?.role === 'ADMINISTRATEUR');
+  protected readonly peutCreerTicket = computed(() => !!this.session() && this.session()?.role !== 'TECHNICIEN');
   protected readonly now = toSignal(interval(30_000).pipe(startWith(0), map(() => new Date())), { initialValue: new Date() });
   protected readonly weather = signal('Météo locale');
   protected readonly weatherBusy = signal(false);
   protected readonly profileOpen = signal(false);
+  protected readonly notifications = signal(0);
   protected readonly roleAffiche = computed(() => {
     const role = this.session()?.role;
-    if (role === 'DEMANDEUR') return 'Demandeur';
+    if (role === 'UTILISATEUR') return 'Utilisateur';
     if (role === 'TECHNICIEN') return 'Technicien';
     if (role === 'ADMINISTRATEUR') return 'Administrateur';
     return 'Membre de l’équipe';
   });
   protected readonly searchTerm = signal('');
+  constructor() {
+    toObservable(this.session).pipe(
+      switchMap(session => session
+        ? timer(0, 20000).pipe(switchMap(() => this.ticketService.notificationCount().pipe(catchError(() => of(0)))))
+        : of(0)),
+    ).subscribe(count => this.notifications.set(count));
+  }
   private readonly searchItems = [
     { label: 'Vue générale', path: '/dashboard', terms: 'accueil tableau bord synthèse vue générale' },
     { label: 'Tickets & alertes', path: '/tickets', terms: 'ticket demande incident alerte support' },

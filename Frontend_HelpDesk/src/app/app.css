@@ -13,6 +13,7 @@
 .navigation-title { position:relative; z-index:1; margin:0 8px 11px; padding-bottom:8px; border-bottom:1px solid rgb(255 255 255 / 30%); color:#fff; font-size:9px; font-weight:800; letter-spacing:.7px; text-shadow:0 1px 4px #000; }
 nav { position:relative; z-index:1; display:grid; gap:5px; }
 nav a { box-sizing:border-box; display:flex; width:100%; height:40px; min-height:40px; align-items:center; gap:9px; padding:0 9px; border:1px solid transparent; border-radius:7px; color:#f5f2eb; background:rgb(38 51 46 / 82%); font-size:11px; font-weight:650; text-decoration:none; white-space:nowrap; transition:background .15s ease,border-color .15s ease; }
+.notification-dot { display:inline-grid; min-width:17px; height:17px; align-items:center; justify-content:center; margin-left:auto; padding:0 4px; border:1px solid #fff; border-radius:999px; color:#fff; background:#d53f3f; font-size:9px; font-weight:800; }
 nav a:hover { background:rgb(255 255 255 / 10%); }
 nav a.active { border-color:#e0c496; color:#fff; background:#66785f; box-shadow:0 2px 8px rgb(0 0 0 / 16%); }
 .nav-icon { display:grid; width:19px; place-items:center; color:#e1d8ca; font-size:15px; }
@@ -24,11 +25,9 @@ nav a.active { border-color:#e0c496; color:#fff; background:#66785f; box-shadow:
 .quick-search input::placeholder { color:#8b8278; }
 .search-results { position:absolute; top:34px; left:0; z-index:5; display:grid; width:100%; padding:5px; border:1px solid #e5e0d5; border-radius:7px; color:#59453a; background:#fff; box-shadow:0 8px 20px rgb(20 48 62 / 16%); }
 .search-results a,.search-results>span { padding:9px; color:inherit; font-size:11px; text-decoration:none; }
-.search-results a:hover { color:#59453a; background:#f1ece5; }
 .topbar-tools { display:flex; align-items:center; gap:20px; }
 .weather-button { display:flex; align-items:center; gap:7px; padding:7px 9px; border:1px solid #e5e0d5; border-radius:7px; color:#685e55; background:#fff; cursor:pointer; font-size:10px; white-space:nowrap; }
 .weather-button .toolbar-svg { color:#66785f; }
-.weather-button:disabled { cursor:wait; }
 .date-time { display:flex; align-items:center; gap:7px; color:#685e55; font-size:10px; text-transform:capitalize; white-space:nowrap; }
 .date-time strong { color:#4b4037; font-size:10px; font-weight:650; }
 .profile-menu-wrap { position:relative; }
@@ -43,7 +42,6 @@ nav a.active { border-color:#e0c496; color:#fff; background:#66785f; box-shadow:
 .profile-overline { margin:0; color:#83939a; font-size:8px; font-weight:800; letter-spacing:.8px; }
 .profile-popover .profile-role { width:max-content; margin-top:2px; padding:4px 7px; border-radius:999px; color:#59453a; background:#f1ece5; font-size:9px; font-weight:700; }
 .profile-logout { display:flex; align-items:center; gap:8px; margin-top:6px; padding:9px 10px; border:1px solid #f0dedb; border-radius:7px; color:#a7463e; background:#fff8f7; cursor:pointer; font-size:10px; font-weight:700; }
-.profile-logout:hover { color:#fff; background:#b44f45; }
 .profile-logout svg { width:15px; height:15px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
 .workspace-banner { position:relative; display:flex; min-height:142px; align-items:center; justify-content:space-between; gap:20px; overflow:hidden; padding:22px 32px; color:#fff; }
 .workspace-photo { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center 47%; }

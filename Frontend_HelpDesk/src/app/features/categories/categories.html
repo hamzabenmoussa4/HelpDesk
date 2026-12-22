@@ -2,7 +2,7 @@
 <header class="page-heading">
   <div>
     <p class="eyebrow">CLASSIFICATION</p>
-    <h1>Catégories</h1>
+    <h1>Catégories &amp; matériels</h1>
     <p class="subtitle">Organisez les incidents pour faciliter leur orientation.</p>
   </div>
   <span class="total-badge">{{ categories().length }} résultat(s)</span>
@@ -50,11 +50,25 @@
         ><input type="checkbox" formControlName="active" /><span>Catégorie active</span></label
       >
     </div>
+    <div class="image-field">
+      <label for="image-categorie">Image de la catégorie</label>
+      <div class="image-picker">
+        <img [src]="apercuImage() || '/images/categories/generique.svg'" alt="Aperçu de la catégorie" />
+        <div>
+          <input id="image-categorie" type="file" accept="image/png,image/jpeg,image/webp" (change)="choisirImage($event)" />
+          <small>PNG, JPEG ou WebP · 2 Mo maximum</small>
+          @if (apercuImage() || erreurImage()) {
+            <button type="button" class="text-button" (click)="retirerImage()">Utiliser l’image par défaut</button>
+          }
+        </div>
+      </div>
+      @if (erreurImage()) { <small class="field-error" role="alert">{{ erreurImage() }}</small> }
+    </div>
     <div class="form-actions">
       @if (identifiantEnEdition() !== null) {
         <button class="button secondary" type="button" (click)="annulerEdition()">Annuler</button>
       }
-      <button class="button primary" type="submit" [disabled]="enregistrement()">
+      <button class="button primary" type="submit" [disabled]="enregistrement() || lectureImage()">
         {{
           enregistrement()
             ? 'Enregistrement…'
@@ -111,7 +125,7 @@
           <tbody>
             @for (categorie of categories(); track categorie.id) {
               <tr>
-                <td class="name-cell">{{ categorie.nom }}</td>
+                <td class="name-cell"><div class="category-name"><img [src]="urlImage(categorie)" alt="" />{{ categorie.nom }}</div></td>
                 <td class="description-cell">{{ categorie.description || '—' }}</td>
                 <td>
                   <span class="status" [class.inactive]="!categorie.active">{{
@@ -119,6 +133,7 @@
                   }}</span>
                 </td>
                 <td class="actions">
+                  <button class="text-button" type="button" [attr.aria-label]="'Voir les matériels de la catégorie ' + categorie.nom" (click)="gererMateriels(categorie)">Matériels</button>
                   <button class="text-button" type="button" (click)="commencerEdition(categorie)">
                     Modifier</button
                   ><button
@@ -137,3 +152,26 @@
     }
   </div>
 </section>
+
+@if (categorieMateriels(); as categorie) {
+  <section id="materiels-categorie" class="form-card material-card" aria-live="polite">
+    <div class="list-heading">
+      <div><p class="eyebrow">MATÉRIELS DE LA CATÉGORIE</p><h2>{{ categorie.nom }}</h2></div>
+      <button type="button" class="button secondary" (click)="fermerMateriels()">Fermer</button>
+    </div>
+    @if (erreurMateriel()) { <p class="notice error" role="alert">{{ erreurMateriel() }}</p> }
+    <form class="material-form" [formGroup]="formulaireMateriel" (ngSubmit)="creerMateriel()">
+      <label>Nom du matériel<input formControlName="nom" maxlength="120" placeholder="Ex. Ordinateur portable" /></label>
+      <label>Description<textarea formControlName="description" rows="2" maxlength="500"></textarea></label>
+      <label class="material-spec">Fiche technique<textarea formControlName="ficheTechnique" rows="4" maxlength="10000" placeholder="Marque, modèle, numéro de série, caractéristiques…"></textarea></label>
+      <label>Image<input type="file" accept="image/png,image/jpeg,image/webp" (change)="choisirImageMateriel($event)" /></label>
+      @if (materielImageApercu()) { <img class="material-preview" [src]="materielImageApercu()" alt="Aperçu du matériel" /> }
+      <div class="material-form-actions">@if(materielEnEdition()!==null){<button class="button secondary" type="button" (click)="annulerEditionMateriel()">Annuler</button>}<button class="button primary" type="submit" [disabled]="materielEnregistrement()">{{ materielEnregistrement() ? 'Enregistrement…' : materielEnEdition()===null?'Ajouter le matériel':'Enregistrer les changements' }}</button></div>
+    </form>
+    <div class="material-grid">
+      @for (materiel of materiels(); track materiel.id) {
+        <article class="material-item"><img [src]="urlImageMateriel(materiel)" alt="" /><div><strong>{{ materiel.nom }}</strong><small>{{ materiel.description || 'Sans description' }}</small><details><summary>Fiche technique</summary><p>{{ materiel.ficheTechnique || 'Aucune fiche technique renseignée.' }}</p></details></div><button class="text-button" type="button" (click)="editerMateriel(materiel)">Modifier</button><button class="text-button delete-button" type="button" (click)="supprimerMateriel(materiel)">Supprimer</button></article>
+      } @empty { <p class="table-state">Aucun matériel pour cette catégorie.</p> }
+    </div>
+  </section>
+}

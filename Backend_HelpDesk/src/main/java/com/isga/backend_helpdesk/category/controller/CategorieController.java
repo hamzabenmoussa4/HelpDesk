@@ -5,6 +5,8 @@ import com.isga.backend_helpdesk.category.dto.CategorieResponse;
 import com.isga.backend_helpdesk.category.service.CategorieService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.CacheControl;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -42,6 +44,16 @@ public class CategorieController {
     @GetMapping("/{id}")
     public CategorieResponse obtenirParId(@PathVariable Long id) {
         return categorieService.obtenirParId(id);
+    }
+
+    @GetMapping("/{id}/image")
+    public ResponseEntity<byte[]> image(@PathVariable Long id) {
+        var image = categorieService.obtenirImage(id);
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .header("X-Content-Type-Options", "nosniff")
+                .contentType(MediaType.parseMediaType(image.type()))
+                .body(image.data());
     }
 
     /** POST /api/categories : valide et crée une catégorie, puis renvoie HTTP 201. */

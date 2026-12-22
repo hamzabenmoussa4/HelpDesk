@@ -1,234 +1,39 @@
 <header class="page-heading">
-  <div>
-    <p class="eyebrow">INCIDENTS INFORMATIQUES</p>
-    <h1>Tickets</h1>
-    <p class="subtitle">Déclarez les incidents et suivez leur traitement.</p>
-  </div>
-  <span class="total-badge">{{ tickets().length }} résultat(s)</span>
+  <div><p class="eyebrow">SUPPORT INFORMATIQUE</p><h1>Tickets & alertes</h1><p class="subtitle">{{ estTechnicien() ? 'Consultez les alertes et prenez en charge les tickets.' : 'Signalez un incident, choisissez son matériel et suivez le traitement.' }}</p></div>
+  <span class="total-badge">{{ ticketsAffiches().length }} résultat(s)</span>
 </header>
-<section class="form-card">
-  <p class="eyebrow">{{ editionId() === null ? 'NOUVELLE DEMANDE' : 'MODIFICATION' }}</p>
-  <h2>{{ editionId() === null ? 'Créer un ticket' : 'Modifier le ticket' }}</h2>
-  <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
-    <div class="fields">
-      <label class="wide"
-        >Titre *<input
-          formControlName="titre"
-          maxlength="150"
-          placeholder="Résumé court de l’incident"
-        />
-        @if (formulaire.controls.titre.touched && formulaire.controls.titre.invalid) {
-          <small>Le titre est obligatoire (150 caractères maximum).</small>
-        }
-      </label>
-      <label class="wide"
-        >Description *<textarea
-          formControlName="description"
-          rows="3"
-          placeholder="Décrivez le problème, son contexte et ses conséquences…"
-        ></textarea>
-        @if (formulaire.controls.description.touched && formulaire.controls.description.invalid) {
-          <small>La description est obligatoire.</small>
-        }
-      </label>
-      <label
-        >Catégorie *<select formControlName="categorieId">
-          <option [ngValue]="0" disabled>Choisir une catégorie</option>
-          @for (c of categories(); track c.id) {
-            <option [ngValue]="c.id">{{ c.nom }}</option>
-          }
-        </select>
-        @if (categories().length === 0) {
-          <small>Crée d’abord une catégorie active.</small>
-        }
-      </label>
-      <label
-        >Demandeur *<select formControlName="demandeurId">
-          <option [ngValue]="0" disabled>Choisir un demandeur</option>
-          @for (u of demandeurs(); track u.id) {
-            <option [ngValue]="u.id">{{ u.prenom }} {{ u.nom }}</option>
-          }
-        </select>
-        @if (demandeurs().length === 0) {
-          <small>Crée d’abord un utilisateur avec le rôle DEMANDEUR.</small>
-        }
-      </label>
-      <label
-        >Technicien affecté<select formControlName="technicienAssigneId">
-          <option [ngValue]="0">Non affecté</option>
-          @for (u of techniciens(); track u.id) {
-            <option [ngValue]="u.id">{{ u.prenom }} {{ u.nom }}</option>
-          }
-        </select></label
-      >
-      <label
-        >Priorité<select formControlName="priorite">
-          @for (p of priorites; track p) {
-            <option [value]="p">{{ p }}</option>
-          }
-        </select></label
-      >
-      <label
-        >Statut<select formControlName="statut">
-          @for (s of statuts; track s) {
-            <option [value]="s">{{ s }}</option>
-          }
-        </select></label
-      >
+@if (!estTechnicien()) {
+  <section class="form-card"><p class="eyebrow">{{ editionId() === null ? 'NOUVELLE DEMANDE' : 'MODIFICATION' }}</p><h2>{{ editionId() === null ? 'Créer un ticket' : 'Modifier le ticket' }}</h2>
+    <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate><div class="fields">
+      <label class="wide">Titre *<input formControlName="titre" maxlength="150" placeholder="Résumé de l’incident" /></label>
+      <label class="wide">Description *<textarea formControlName="description" rows="3" placeholder="Décrivez le problème…"></textarea></label>
+      <label>Catégorie *<select formControlName="categorieId" (change)="changerCategorie($event)"><option [ngValue]="0" disabled>Choisir une catégorie</option>@for(c of categories();track c.id){<option [ngValue]="c.id">{{c.nom}}</option>}</select></label>
+      <label>Matériel *<select formControlName="materielId" [disabled]="materiels().length===0"><option [ngValue]="0" disabled>{{materiels().length?'Choisir un matériel':'Choisissez une catégorie d’abord'}}</option>@for(m of materiels();track m.id){<option [ngValue]="m.id">{{m.nom}}</option>}</select></label>
+      <label>Priorité<select formControlName="priorite">@for(p of priorites;track p){<option [value]="p">{{p}}</option>}</select></label>
     </div>
-    <div class="actions">
-      <button type="button" class="button secondary" (click)="annulerEdition()">
-        {{ editionId() === null ? 'Vider le formulaire' : 'Annuler' }}</button
-      ><button type="submit" class="button primary" [disabled]="enregistrement()">
-        {{
-          enregistrement()
-            ? 'Enregistrement…'
-            : editionId() === null
-              ? 'Créer le ticket'
-              : 'Enregistrer'
-        }}
-      </button>
-    </div>
-  </form>
-</section>
-@if (message()) {
-  <p class="notice success" role="status">{{ message() }}</p>
+    <fieldset class="target-field"><legend>Techniciens destinataires</legend>
+      <label class="target-option"><input type="radio" name="target" [checked]="cibleTous()" (change)="choisirTous()" /> Tous les techniciens</label>
+      <label class="target-option"><input type="radio" name="target" [checked]="!cibleTous()" (change)="basculerSelection()" /> Choisir les techniciens</label>
+      @if(!cibleTous()){<div class="technician-choices">@for(tech of techniciens();track tech.id){<label><input type="checkbox" [value]="tech.id" [checked]="ciblesSelectionnees().includes(tech.id)" (change)="choisirCible($event)" />{{tech.nomComplet}}</label>} @empty {<small>Aucun technicien disponible.</small>}</div><small class="target-help">Si aucun technicien n’est coché, le ticket sera visible par tous.</small>}
+    </fieldset>
+    <div class="actions"><button type="button" class="button secondary" (click)="annulerEdition()">Annuler</button><button type="submit" class="button primary" [disabled]="enregistrement()">{{editionId()===null?'Créer le ticket':'Enregistrer'}}</button></div></form>
+  </section>
 }
-@if (erreur()) {
-  <p class="notice error" role="alert">{{ erreur() }}</p>
-}
+@if(message()){<p class="notice success" role="status">{{message()}}</p>}
+@if(erreur()){<p class="notice error" role="alert">{{erreur()}}</p>}
 <section class="list-section">
-  <div class="list-heading">
-    <div>
-      <p class="eyebrow">SUIVI</p>
-      <h2>Liste des tickets</h2>
-    </div>
-    <label class="filter"
-      >Statut<select [value]="filtreStatut()" (change)="changerFiltre($event)">
-        <option value="TOUS">Tous</option>
-        @for (s of statuts; track s) {
-          <option [value]="s">{{ s }}</option>
-        }
-      </select></label
-    >
+  <div class="ticket-tabs" role="tablist" aria-label="Parties des tickets">
+    <button type="button" role="tab" [attr.aria-selected]="partie()==='ouverts'" [class.selected]="partie()==='ouverts'" (click)="partie.set('ouverts')">Pas encore résolus <span>{{tickets().filter(t=>t.statut!=='RESOLU'&&t.statut!=='FERME').length}}</span></button>
+    <button type="button" role="tab" [attr.aria-selected]="partie()==='resolus'" [class.selected]="partie()==='resolus'" (click)="partie.set('resolus')">Résolus <span>{{tickets().filter(t=>t.statut==='RESOLU'||t.statut==='FERME').length}}</span></button>
   </div>
-  <div class="table-card">
-    @if (chargement()) {
-      <p class="table-state">Chargement des tickets…</p>
-    } @else if (tickets().length === 0) {
-      <p class="table-state">
-        Aucun ticket à afficher. Utilise le formulaire ci-dessus pour en créer un.
-      </p>
-    } @else {
-      <div class="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>Ticket</th>
-              <th>Catégorie</th>
-              <th>Demandeur</th>
-              <th>Priorité</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (t of tickets(); track t.id) {
-              <tr>
-                <td class="ticket-name">
-                  <strong>{{ t.titre }}</strong
-                  ><small>#{{ t.id }} · {{ t.description }}</small>
-                </td>
-                <td>{{ t.categorieNom }}</td>
-                <td>
-                  {{ t.demandeurNom
-                  }}<small class="subline">{{
-                    t.technicienNom ? 'Assigné à ' + t.technicienNom : 'Non affecté'
-                  }}</small>
-                </td>
-                <td>
-                  <span class="priority" [class.critical]="t.priorite === 'CRITIQUE'">{{
-                    t.priorite
-                  }}</span>
-                </td>
-                <td>
-                  <span class="status">{{ t.statut }}</span>
-                </td>
-                <td class="row-actions">
-                  <button class="text-button" type="button" (click)="ouvrirHistorique(t)">
-                    Historique</button
-                  ><button class="text-button" type="button" (click)="editer(t)">Modifier</button
-                  ><button class="text-button danger" type="button" (click)="supprimer(t)">
-                    Supprimer
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    }
-  </div>
+  <div class="list-heading"><div><p class="eyebrow">SUIVI</p><h2>{{partie()==='resolus'?'Tickets résolus':'Tickets en attente et en cours'}}</h2></div><label class="filter">Statut<select [value]="filtreStatut()" (change)="changerFiltre($event)"><option value="TOUS">Tous</option>@for(s of statuts;track s){<option [value]="s">{{libelleStatut(s)}}</option>}</select></label></div>
+  <div class="table-card">@if(chargement()){<p class="table-state">Chargement des tickets…</p>}@else if(ticketsAffiches().length===0){<p class="table-state">Aucun ticket dans cette partie.</p>}@else{<div class="table-scroll"><table><thead><tr><th>Ticket</th><th>Catégorie / matériel</th><th>Utilisateur</th><th>Priorité</th><th>Statut</th><th>Actions</th></tr></thead><tbody>@for(t of ticketsAffiches();track t.id){<tr>
+    <td class="ticket-name"><strong>{{t.titre}}</strong><small>#{{t.id}} · {{t.description}}</small></td><td>{{t.categorieNom}}<small class="subline">{{t.materielNom||'Matériel non précisé'}}</small></td><td>{{t.utilisateurNom}}<small class="subline">{{t.technicienNom?'Technicien : '+t.technicienNom:'Non affecté'}}</small></td><td><span class="priority" [class.critical]="t.priorite==='CRITIQUE'">{{t.priorite}}</span></td><td><span class="status">{{libelleStatut(t.statut)}}</span></td>
+    <td class="row-actions"><button class="text-button" type="button" (click)="ouvrirDetails(t)">Détails</button>@if(estTechnicien()&&ouvert(t)){<button class="text-button" type="button" [disabled]="enregistrement()" (click)="accepter(t)">Accepter</button><button class="text-button danger" type="button" [disabled]="enregistrement()" (click)="refuser(t)">Refuser</button>}@if(estTechnicien()&&t.statut==='EN_COURS'&&t.technicienAssigneId){<button class="text-button" type="button" (click)="ouvrirResolution(t)">Résoudre</button>}@if(peutModifier(t)){<button class="text-button" type="button" (click)="editer(t)">Modifier</button><button class="text-button danger" type="button" (click)="supprimer(t)">Supprimer</button>}</td>
+  </tr>}</tbody></table></div>}</div>
 </section>
+@if(ticketResolution();as t){<div class="overlay" (click)="ticketResolution.set(null)"><section class="history-panel" role="dialog" aria-modal="true" aria-label="Résoudre le ticket" (click)="$event.stopPropagation()"><header><div><p class="eyebrow">TICKET #{{t.id}}</p><h2>Résoudre le ticket</h2></div><button class="close-button" type="button" (click)="ticketResolution.set(null)">×</button></header><form class="history-form" [formGroup]="resolution" (ngSubmit)="resoudre()"><p>{{t.titre}}</p><label>Compte rendu<textarea formControlName="compteRendu" rows="5" maxlength="10000" placeholder="Décrivez la solution apportée…"></textarea></label>@if(erreur()){<p role="alert">{{erreur()}}</p>}<button class="button primary" type="submit" [disabled]="enregistrement()">Confirmer la résolution</button></form></section></div>}
+@if(ticketDetail();as t){<div class="overlay" (click)="ticketDetail.set(null)"><section class="history-panel detail-panel" role="dialog" aria-modal="true" aria-label="Détails du ticket" (click)="$event.stopPropagation()"><header><div><p class="eyebrow">FICHE DU TICKET #{{t.id}}</p><h2>{{t.titre}}</h2></div><button class="close-button" type="button" (click)="ticketDetail.set(null)">×</button></header>
+<dl class="ticket-details"><div><dt>Statut</dt><dd>{{libelleStatut(t.statut)}}</dd></div><div><dt>Priorité</dt><dd>{{t.priorite}}</dd></div><div><dt>Catégorie</dt><dd>{{t.categorieNom}}</dd></div><div><dt>Matériel</dt><dd>{{t.materielNom||'—'}}</dd></div><div><dt>Utilisateur</dt><dd>{{t.utilisateurNom}}</dd></div><div><dt>Technicien</dt><dd>{{t.technicienNom||'En attente d’affectation'}}</dd></div><div><dt>Date de création</dt><dd>{{t.dateCreation|date:'medium'}}</dd></div><div><dt>Début du traitement</dt><dd>{{t.dateDebut?(t.dateDebut|date:'medium'):'Pas encore commencé'}}</dd></div><div><dt>Date de fin</dt><dd>{{t.dateResolution?(t.dateResolution|date:'medium'):'Pas encore terminé'}}</dd></div><div class="detail-description"><dt>Description</dt><dd>{{t.description}}</dd></div></dl>
+<h3>Compte rendu et historique</h3><div class="history-list">@for(h of historique();track h.id){<article class="history-item"><span class="timeline-dot"></span><div><strong>{{h.typeEvenement}}</strong><time>{{h.dateEvenement|date:'short'}}</time>@if(h.commentaire){<p>{{h.commentaire}}</p>}<small>{{h.acteurNom}}</small></div></article>}@empty{<p class="table-state">Aucun événement de traitement.</p>}</div></section></div>}
 
-<!-- Panneau de détails : l'historique est consultable et seulement extensible. -->
-@if (ticketHistorique(); as ticket) {
-  <div class="overlay" (click)="fermerHistorique()">
-    <section
-      class="history-panel"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Historique du ticket"
-      (click)="$event.stopPropagation()"
-    >
-      <header>
-        <div>
-          <p class="eyebrow">JOURNAL DU TICKET #{{ ticket.id }}</p>
-          <h2>{{ ticket.titre }}</h2>
-        </div>
-        <button class="close-button" type="button" (click)="fermerHistorique()" aria-label="Fermer">
-          ×
-        </button>
-      </header>
-      <div class="history-list">
-        @if (historique().length === 0) {
-          <p class="table-state">Aucun événement enregistré pour ce ticket.</p>
-        }
-        @for (h of historique(); track h.id) {
-          <article class="history-item">
-            <span class="timeline-dot"></span>
-            <div>
-              <strong>{{ h.typeEvenement }}</strong
-              ><time>{{ h.dateEvenement | date: 'short' }}</time>
-              <p>{{ h.commentaire || 'Événement de suivi' }}</p>
-              <small
-                >Par {{ h.acteurNom }}
-                @if (h.ancienneValeur || h.nouvelleValeur) {
-                  · {{ h.ancienneValeur || '—' }} → {{ h.nouvelleValeur || '—' }}
-                }
-              </small>
-            </div>
-          </article>
-        }
-      </div>
-      <form class="history-form" [formGroup]="formulaireHistorique" (ngSubmit)="ajouterEvenement()">
-        <h3>Ajouter un commentaire</h3>
-        <label>Type d’événement<input formControlName="typeEvenement" maxlength="60" /></label
-        ><label
-          >Commentaire *<textarea
-            formControlName="commentaire"
-            rows="3"
-            placeholder="Ajoute une information au suivi…"
-          ></textarea></label
-        ><label
-          >Acteur *<select formControlName="acteurId">
-            <option [ngValue]="0" disabled>Qui ajoute cet événement ?</option>
-            @for (u of utilisateursActifs(); track u.id) {
-              <option [ngValue]="u.id">{{ u.prenom }} {{ u.nom }} — {{ u.role }}</option>
-            }
-          </select></label
-        ><button class="button primary" type="submit">Ajouter à l’historique</button>
-      </form>
-    </section>
-  </div>
-}

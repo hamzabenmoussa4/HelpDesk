@@ -16,6 +16,9 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -73,6 +76,8 @@ public class Ticket {
     /** Date renseignée quand le ticket passe à l'état RESOLU. */
     private LocalDateTime dateResolution;
 
+    private LocalDateTime dateDebut;
+
     /** Catégorie obligatoire ; la clé étrangère est stockée dans tickets. */
     @NotNull
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -89,6 +94,16 @@ public class Ticket {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "technicien_assigne_id")
     private Utilisateur technicienAssigne;
+
+    @ManyToMany(fetch = FetchType.LAZY)
+    @JoinTable(name = "ticket_techniciens_cibles",
+            joinColumns = @JoinColumn(name = "ticket_id"),
+            inverseJoinColumns = @JoinColumn(name = "technicien_id"))
+    private List<Utilisateur> techniciensCibles = new ArrayList<>();
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "materiel_id")
+    private com.isga.backend_helpdesk.material.entity.Materiel materiel;
 
     /** Événements liés au ticket ; l'historique n'est pas supprimé en cascade. */
     @OneToMany(mappedBy = "ticket", fetch = FetchType.LAZY)
@@ -172,6 +187,13 @@ public class Ticket {
     public LocalDateTime getDateResolution() {
         return dateResolution;
     }
+
+    public LocalDateTime getDateDebut() { return dateDebut; }
+    public void setDateDebut(LocalDateTime dateDebut) { this.dateDebut = dateDebut; }
+    public List<Utilisateur> getTechniciensCibles() { return techniciensCibles; }
+    public void setTechniciensCibles(List<Utilisateur> techniciensCibles) { this.techniciensCibles = techniciensCibles; }
+    public com.isga.backend_helpdesk.material.entity.Materiel getMateriel() { return materiel; }
+    public void setMateriel(com.isga.backend_helpdesk.material.entity.Materiel materiel) { this.materiel = materiel; }
 
     public void setDateResolution(LocalDateTime dateResolution) {
         this.dateResolution = dateResolution;
