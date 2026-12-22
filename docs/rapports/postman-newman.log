@@ -1,0 +1,89 @@
+newman
+
+HelpDesk — parcours API
+
+→ 01 — Santé API
+  GET http://localhost:8081/api/health [200 OK, 196B, 50ms]
+  √  API disponible (HTTP 200)
+  √  état UP
+
+→ 02 — Ouvrir session utilisateur
+  POST http://localhost:8081/api/session [200 OK, 296B, 10ms]
+  √  session utilisateur créée
+
+→ 03 — Lister les catégories actives
+  GET http://localhost:8081/api/categories?active=true [200 OK, 1.45kB, 10ms]
+  √  catégories actives disponibles
+
+→ 04 — Lister le matériel de la catégorie
+  GET http://localhost:8081/api/materiels?categorieId=4 [200 OK, 618B, 8ms]
+  √  matériels liés à la catégorie
+
+→ 04a — Créer un matériel de vérification
+  POST http://localhost:8081/api/materiels [200 OK, 390B, 17ms]
+  √  matériel créé
+
+→ 04b — Modifier la fiche du matériel
+  PUT http://localhost:8081/api/materiels/19 [200 OK, 372B, 29ms]
+  √  matériel et fiche modifiés
+
+→ 04c — Supprimer le matériel temporaire
+  DELETE http://localhost:8081/api/materiels/19 [204 No Content, 112B, 13ms]
+  √  matériel temporaire supprimé
+
+→ 05 — Lister les techniciens sélectionnables
+  GET http://localhost:8081/api/tickets/techniciens [200 OK, 238B, 10ms]
+  √  techniciens disponibles
+
+→ 06 — Créer un ticket adressé aux techniciens sélectionnés
+  POST http://localhost:8081/api/tickets [201 Created, 714B, 25ms]
+  √  ticket créé (HTTP 201)
+
+→ 07 — Ouvrir session technicien
+  POST http://localhost:8081/api/session [200 OK, 303B, 14ms]
+  √  session technicien créée
+
+→ 08 — Le technicien voit le nouveau ticket
+  GET http://localhost:8081/api/tickets?statut=NOUVEAU [200 OK, 671B, 64ms]
+  √  liste des tickets ouverts accessible
+
+→ 09 — Accepter le ticket
+  POST http://localhost:8081/api/tickets/13/accepter [200 OK, 711B, 33ms]
+  √  ticket accepté et mis en cours
+
+→ 10 — Notification visible pour le demandeur
+  GET http://localhost:8081/api/tickets/notifications [200 OK, 156B, 12ms]
+  √  compteur de notification HTTP 200
+
+→ 11 — Résoudre avec compte rendu
+  POST http://localhost:8081/api/tickets/13/resoudre [200 OK, 733B, 35ms]
+  √  ticket résolu
+
+□ 12 — Lire la fiche détail et son historique
+└ Détail ticket résolu
+  GET http://localhost:8081/api/tickets/13 [200 OK, 730B, 13ms]
+  √  détail final accessible
+
+└ Historique contient la résolution
+  GET http://localhost:8081/api/tickets/13/historique [200 OK, 668B, 15ms]
+  √  historique consultable
+
+┌─────────────────────────┬──────────────────┬──────────────────┐
+│                         │         executed │           failed │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              iterations │                1 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│                requests │               16 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│            test-scripts │               16 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│      prerequest-scripts │                0 │                0 │
+├─────────────────────────┼──────────────────┼──────────────────┤
+│              assertions │               17 │                0 │
+├─────────────────────────┴──────────────────┴──────────────────┤
+│ total run duration: 1669ms                                    │
+├───────────────────────────────────────────────────────────────┤
+│ total data received: 5.85kB (approx)                          │
+├───────────────────────────────────────────────────────────────┤
+│ average response time: 22ms [min: 8ms, max: 64ms, s.d.: 15ms] │
+└───────────────────────────────────────────────────────────────┘
