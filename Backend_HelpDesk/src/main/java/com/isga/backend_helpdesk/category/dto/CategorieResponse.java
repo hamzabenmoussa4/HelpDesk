@@ -7,6 +7,7 @@ public record CategorieResponse(
         Long id,
         String nom,
         String description,
-        boolean active
+        boolean active,
+        String imageUrl
 ) {
 }

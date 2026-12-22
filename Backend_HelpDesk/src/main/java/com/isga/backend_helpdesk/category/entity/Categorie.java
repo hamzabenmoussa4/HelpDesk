@@ -1,6 +1,7 @@
 package com.isga.backend_helpdesk.category.entity;
 
 import com.isga.backend_helpdesk.ticket.entity.Ticket;
+import com.isga.backend_helpdesk.material.entity.Materiel;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -42,9 +43,35 @@ public class Categorie {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(name = "image_data", columnDefinition = "bytea")
+    private byte[] imageData;
+
+    @Column(name = "image_type", length = 40)
+    private String imageType;
+
+    @Column(name = "image_path", length = 250)
+    private String imagePath;
+
+    public byte[] getImageData() { return imageData; }
+    public String getImageType() { return imageType; }
+    public String getImagePath() { return imagePath; }
+    public void setImage(byte[] data, String type) {
+        imageData = data;
+        imageType = type;
+        imagePath = null;
+    }
+    public void setImagePath(String path) {
+        imagePath = path;
+        imageData = null;
+        imageType = null;
+    }
+
     /** Relation inverse : la clé étrangère est portée par Ticket. */
     @OneToMany(mappedBy = "categorie", fetch = FetchType.LAZY)
     private List<Ticket> tickets = new ArrayList<>();
+
+    @OneToMany(mappedBy = "categorie", fetch = FetchType.LAZY)
+    private List<Materiel> materiels = new ArrayList<>();
 
     /** Constructeur requis par JPA pour reconstruire l'entité depuis la base. */
     protected Categorie() {
@@ -88,4 +115,5 @@ public class Categorie {
     public List<Ticket> getTickets() {
         return tickets;
     }
+    public List<Materiel> getMateriels() { return materiels; }
 }

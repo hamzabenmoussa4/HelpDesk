@@ -6,7 +6,7 @@
     <a class="module-card tickets-card" routerLink="/tickets">
       <img class="card-photo" src="/images/helpdesk-tickets.jpg" alt="" aria-hidden="true" />
       <span class="module-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 3.75h7l4 4v12.5H7a2 2 0 0 1-2-2v-12.5a2 2 0 0 1 2-2Z"/><path d="M14 4v4h4M9 12h6M9 16h6"/></svg></span>
-      <span class="module-content"><strong>Tickets & alertes</strong><small>Créer une demande et suivre son avancement.</small></span><span class="module-arrow" aria-hidden="true">→</span>
+      <span class="module-content"><strong>Tickets & alertes</strong><small>{{ utilisateur()?.role === 'TECHNICIEN' ? 'Consulter et traiter les tickets disponibles.' : 'Créer une demande et suivre son avancement.' }}</small></span><span class="module-arrow" aria-hidden="true">→</span>
     </a>
     <a class="module-card categories-card" routerLink="/categories">
       <img class="card-photo" src="/images/helpdesk-equipment.jpg" alt="" aria-hidden="true" />

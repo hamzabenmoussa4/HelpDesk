@@ -1,5 +1,5 @@
 /** Valeurs de rôle définies dans l'énumération Java RoleUtilisateur. */
-export type RoleUtilisateur = 'DEMANDEUR' | 'TECHNICIEN' | 'ADMINISTRATEUR';
+export type RoleUtilisateur = 'UTILISATEUR' | 'TECHNICIEN' | 'ADMINISTRATEUR';
 
 /** Représentation JSON d'un utilisateur renvoyée par Spring Boot. */
 export interface Utilisateur {

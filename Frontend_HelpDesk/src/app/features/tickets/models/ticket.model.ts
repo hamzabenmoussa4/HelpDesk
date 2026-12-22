@@ -12,12 +12,16 @@ export interface Ticket {
   dateCreation: string;
   dateMiseAJour: string;
   dateResolution: string | null;
+  dateDebut: string | null;
   categorieId: number;
   categorieNom: string;
-  demandeurId: number;
-  demandeurNom: string;
+  materielId: number | null;
+  materielNom: string | null;
+  utilisateurId: number;
+  utilisateurNom: string;
   technicienAssigneId: number | null;
   technicienNom: string | null;
+  techniciensCiblesIds: number[];
 }
 
 /** Corps JSON attendu par POST et PUT /api/tickets. */
@@ -25,10 +29,9 @@ export interface TicketRequest {
   titre: string;
   description: string;
   priorite: Priorite;
-  statut: StatutTicket;
   categorieId: number;
-  demandeurId: number;
-  technicienAssigneId: number | null;
+  materielId: number;
+  techniciensCiblesIds: number[];
 }
 
 /** Données visibles d'un événement conservé dans l'historique du ticket. */

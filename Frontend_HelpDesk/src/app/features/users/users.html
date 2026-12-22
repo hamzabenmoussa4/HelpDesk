@@ -2,7 +2,7 @@
   <div>
     <p class="eyebrow">ÉQUIPE ET ACCÈS</p>
     <h1>Utilisateurs</h1>
-    <p class="subtitle">Gérez les demandeurs, les techniciens et les administrateurs.</p>
+    <p class="subtitle">Gérez les utilisateurs, les techniciens et les administrateurs.</p>
   </div>
   <span class="total-badge">{{ utilisateurs().length }} résultat(s)</span>
 </header>
@@ -37,7 +37,7 @@
       <label
         >Rôle *<select formControlName="role">
           @for (role of roles; track role) {
-            <option [value]="role">{{ role }}</option>
+            <option [value]="role">{{ libelleRole(role) }}</option>
           }
         </select></label
       >
@@ -79,7 +79,7 @@
         >Rôle<select [value]="filtreRole()" (change)="changerFiltre($event, 'role')">
           <option value="TOUS">Tous</option>
           @for (role of roles; track role) {
-            <option [value]="role">{{ role }}</option>
+            <option [value]="role">{{ libelleRole(role) }}</option>
           }
         </select></label
       ><label
@@ -114,7 +114,7 @@
                 <td class="name-cell">{{ u.prenom }} {{ u.nom }}</td>
                 <td>{{ u.email }}</td>
                 <td>
-                  <span class="role">{{ u.role }}</span>
+                  <span class="role">{{ libelleRole(u.role) }}</span>
                 </td>
                 <td>
                   <span class="status" [class.inactive]="!u.actif">{{

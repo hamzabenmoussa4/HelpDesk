@@ -43,7 +43,7 @@ export class Login {
   }
 
   /** Vérifie le compte démo et ouvre le tableau de bord si les identifiants sont corrects. */
-  protected seConnecter(): void {
+  protected async seConnecter(): Promise<void> {
     this.message.set('');
     if (this.formulaire.invalid) {
       this.formulaire.markAllAsTouched();
@@ -51,7 +51,7 @@ export class Login {
     }
 
     const { email, motDePasse, resterConnecte } = this.formulaire.getRawValue();
-    if (!this.auth.connecter(email, motDePasse, resterConnecte)) {
+    if (!await this.auth.connecter(email, motDePasse, resterConnecte)) {
       this.message.set(
         'Adresse e-mail ou mot de passe incorrect. Utilise un des comptes de démonstration ci-dessous.',
       );

@@ -6,6 +6,7 @@ import java.util.List;
 
 /** Étape persistance : lecture chronologique et contrôle d'existence des traces. */
 public interface HistoriqueTicketRepository extends JpaRepository<HistoriqueTicket, Long> {
+    boolean existsByTicketIdAndActeurIdAndTypeEvenement(Long ticketId, Long acteurId, String typeEvenement);
     List<HistoriqueTicket> findByTicketIdOrderByDateEvenementAsc(Long ticketId);
     boolean existsByTicketId(Long ticketId);
 }

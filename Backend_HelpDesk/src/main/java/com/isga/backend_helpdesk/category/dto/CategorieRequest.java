@@ -19,6 +19,9 @@ public record CategorieRequest(
         String description,
 
         /** Valeur facultative : vraie par défaut à la création, inchangée à la mise à jour. */
-        Boolean active
+        Boolean active,
+        @Size(max = 2800000, message = "L’image est trop volumineuse.")
+        String imageDataUrl,
+        Boolean supprimerImage
 ) {
 }
