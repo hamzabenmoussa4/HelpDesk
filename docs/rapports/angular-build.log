@@ -1,0 +1,37 @@
+
+> helpdesk-ui@0.0.0 build
+> ng build
+
+> Building...
+√ Building...
+Initial chunk files | Names         |  Raw size | Estimated transfer size
+chunk-UAS4DYAF.js   | -             | 181.15 kB |                52.69 kB
+chunk-XLIF7D6M.js   | -             |  88.39 kB |                22.38 kB
+main-LGNJYST5.js    | main          |  24.78 kB |                 7.34 kB
+chunk-YZMQRM7L.js   | -             |   1.36 kB |               607 bytes
+chunk-XI6JFAZI.js   | -             | 934 bytes |               934 bytes
+styles-LRNKLF4Y.css | styles        | 563 bytes |               563 bytes
+chunk-CM357QHY.js   | -             |  29 bytes |                29 bytes
+
+                    | Initial total | 297.21 kB |                84.54 kB
+
+Lazy chunk files    | Names         |  Raw size | Estimated transfer size
+chunk-F7WFAU7M.js   | -             |  39.83 kB |                 8.44 kB
+chunk-BPCZXR63.js   | tickets       |  27.45 kB |                 6.82 kB
+chunk-CSTIKBRV.js   | categories    |  23.96 kB |                 5.91 kB
+chunk-PH7EJUUE.js   | login         |  13.55 kB |                 3.99 kB
+chunk-7O63LF5J.js   | users         |  13.29 kB |                 3.95 kB
+chunk-CNUIYVUS.js   | dashboard     |  10.97 kB |                 3.26 kB
+chunk-FHLRRHY3.js   | -             | 537 bytes |               537 bytes
+chunk-3EEGJTU4.js   | -             | 517 bytes |               517 bytes
+
+Application bundle generation complete. [6.017 seconds] - 2026-12-22T01:32:59.511Z
+
+▲ [WARNING] src/app/features/tickets/tickets.css exceeded maximum budget. Budget 6.00 kB was not met by 358 bytes with a total of 6.36 kB.
+
+
+▲ [WARNING] src/app/app.css exceeded maximum budget. Budget 6.00 kB was not met by 2.00 kB with a total of 8.00 kB.
+
+
+Output location: C:\Users\LENOVO\HelpDesk\Frontend_HelpDesk\dist\helpdesk-ui
+

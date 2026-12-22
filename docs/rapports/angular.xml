@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="2" failures="0" errors="0" time="0.4755316">
+    <testsuite name="src/app/app.spec.ts" timestamp="2026-12-22T01:32:50.245Z" hostname="LAPTOP-470Q8252" tests="2" failures="0" errors="0" skipped="0" time="0.4755316">
+        <testcase classname="src/app/app.spec.ts" name="App &gt; should create the app" time="0.3623997">
+        </testcase>
+        <testcase classname="src/app/app.spec.ts" name="App &gt; renders the HelpDesk brand" time="0.1098956">
+        </testcase>
+    </testsuite>
+</testsuites>

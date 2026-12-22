@@ -31,6 +31,16 @@ Invoke-LoggedCommand 'postman-newman' $root {
 Invoke-LoggedCommand 'angular-vitest' (Join-Path $root 'Frontend_HelpDesk') { npm test -- --watch=false --reporters=junit --output-file=../docs/rapports/angular.xml }
 Invoke-LoggedCommand 'angular-build' (Join-Path $root 'Frontend_HelpDesk') { npm run build }
 
+$mavenSuites = Get-ChildItem (Join-Path $root 'Backend_HelpDesk/target/surefire-reports') -Filter 'TEST-*.xml' | ForEach-Object { [xml](Get-Content $_.FullName -Raw) }
+$mavenTests = ($mavenSuites | ForEach-Object { [int]$_.testsuite.tests } | Measure-Object -Sum).Sum
+$mavenFailures = ($mavenSuites | ForEach-Object { [int]$_.testsuite.failures + [int]$_.testsuite.errors } | Measure-Object -Sum).Sum
+$postmanXml = [xml](Get-Content (Join-Path $reports 'postman.xml') -Raw)
+$postmanRequests = [int]$postmanXml.testsuites.tests
+$postmanAssertions = $postmanXml.SelectNodes('//testcase').Count
+$angularXml = [xml](Get-Content (Join-Path $reports 'angular.xml') -Raw)
+$angularTests = [int]$angularXml.testsuites.tests
+$angularFailures = [int]$angularXml.testsuites.failures + [int]$angularXml.testsuites.errors
+
 $lines = @(
   '# Dernière exécution de la suite qualité',
   '',
@@ -43,6 +53,7 @@ $lines = @(
 )
 foreach ($name in $results.Keys) { $lines += "| $name | $($results[$name]) | ``$name.log`` |" }
 $lines += ''
-$lines += 'Rapports JUnit : `Backend_HelpDesk/target/surefire-reports/` et `postman.xml`.'
+$lines += "Maven/JUnit : $mavenTests tests, $mavenFailures échec(s). Postman : $postmanRequests requêtes, $postmanAssertions assertions. Angular/Vitest : $angularTests tests, $angularFailures échec(s)."
+$lines += 'Rapports JUnit : `Backend_HelpDesk/target/surefire-reports/`, `postman.xml` et `angular.xml`.'
 Set-Content -Path (Join-Path $reports 'execution-latest.md') -Value $lines -Encoding utf8
 Write-Host "Suite terminée. Rapport : $($reports)/execution-latest.md"

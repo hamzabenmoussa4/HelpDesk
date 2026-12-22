@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="HelpDesk — parcours API" tests="16" time="0.358">
+  <testsuite name="01 — Santé API" id="679f0416-9177-4e05-9a25-58f03170869a" timestamp="2026-12-22T01:32:35.092Z" tests="2" failures="0" errors="0" time="0.050">
+    <testcase name="API disponible (HTTP 200)" time="0.050" classname="01SanteApi"/>
+    <testcase name="état UP" time="0.050" classname="01SanteApi"/>
+  </testsuite>
+  <testsuite name="02 — Ouvrir session utilisateur" id="87945e2f-7df8-4acc-9f70-8bf73fa0c24e" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="session utilisateur créée" time="0.010" classname="02OuvrirSessionUtilisateur"/>
+  </testsuite>
+  <testsuite name="03 — Lister les catégories actives" id="9d025d20-4a45-40bf-87d4-0ad9d009d3c9" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="catégories actives disponibles" time="0.010" classname="03ListerLesCategoriesActives"/>
+  </testsuite>
+  <testsuite name="04 — Lister le matériel de la catégorie" id="6b93b6f8-197a-4689-bf6d-af9a04bd9659" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.008">
+    <testcase name="matériels liés à la catégorie" time="0.008" classname="04ListerLeMaterielDeLaCategorie"/>
+  </testsuite>
+  <testsuite name="04a — Créer un matériel de vérification" id="66339c98-489b-443b-8f0c-a43c4104f3d2" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.017">
+    <testcase name="matériel créé" time="0.017" classname="04ACreerUnMaterielDeVerification"/>
+  </testsuite>
+  <testsuite name="04b — Modifier la fiche du matériel" id="e9c2cdc3-e430-4545-9c45-cbdf9e624188" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.029">
+    <testcase name="matériel et fiche modifiés" time="0.029" classname="04BModifierLaFicheDuMateriel"/>
+  </testsuite>
+  <testsuite name="04c — Supprimer le matériel temporaire" id="522c16a1-e459-49ac-bf63-6de30e335fd7" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="matériel temporaire supprimé" time="0.013" classname="04CSupprimerLeMaterielTemporaire"/>
+  </testsuite>
+  <testsuite name="05 — Lister les techniciens sélectionnables" id="e2b1826c-7352-481b-aeb0-a58da45bac4a" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.010">
+    <testcase name="techniciens disponibles" time="0.010" classname="05ListerLesTechniciensSelectionnables"/>
+  </testsuite>
+  <testsuite name="06 — Créer un ticket adressé aux techniciens sélectionnés" id="76693369-6931-4b83-87bc-b3407ff52b76" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.025">
+    <testcase name="ticket créé (HTTP 201)" time="0.025" classname="06CreerUnTicketAdresseAuxTechniciensSelectionnes"/>
+  </testsuite>
+  <testsuite name="07 — Ouvrir session technicien" id="92ac75dd-4222-4787-a3a3-a588b418e56b" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.014">
+    <testcase name="session technicien créée" time="0.014" classname="07OuvrirSessionTechnicien"/>
+  </testsuite>
+  <testsuite name="08 — Le technicien voit le nouveau ticket" id="4270097b-edaf-4980-a7df-c50e65eb6a6e" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.064">
+    <testcase name="liste des tickets ouverts accessible" time="0.064" classname="08LeTechnicienVoitLeNouveauTicket"/>
+  </testsuite>
+  <testsuite name="09 — Accepter le ticket" id="a0b71d0e-0fc7-41b4-9125-a1cd960fee3c" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.033">
+    <testcase name="ticket accepté et mis en cours" time="0.033" classname="09AccepterLeTicket"/>
+  </testsuite>
+  <testsuite name="10 — Notification visible pour le demandeur" id="7d844669-c172-444c-91a2-9730b40b2d78" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.012">
+    <testcase name="compteur de notification HTTP 200" time="0.012" classname="10NotificationVisiblePourLeDemandeur"/>
+  </testsuite>
+  <testsuite name="11 — Résoudre avec compte rendu" id="4c33212e-e815-4eac-a150-f7a4d9e17034" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.035">
+    <testcase name="ticket résolu" time="0.035" classname="11ResoudreAvecCompteRendu"/>
+  </testsuite>
+  <testsuite name="12 — Lire la fiche détail et son historique / Détail ticket résolu" id="11998835-0a8e-46d5-9a3c-ef5f36aad63b" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.013">
+    <testcase name="détail final accessible" time="0.013" classname="12LireLaFicheDetailEtSonHistoriqueDetailTicketResolu"/>
+  </testsuite>
+  <testsuite name="12 — Lire la fiche détail et son historique / Historique contient la résolution" id="fc0758d8-4de6-4f6e-a8f9-424ff72a44cf" timestamp="2026-12-22T01:32:35.092Z" tests="1" failures="0" errors="0" time="0.015">
+    <testcase name="historique consultable" time="0.015" classname="12LireLaFicheDetailEtSonHistoriqueHistoriqueContientLaResolution"/>
+  </testsuite>
+</testsuites>
