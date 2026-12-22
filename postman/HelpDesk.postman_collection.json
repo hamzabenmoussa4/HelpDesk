@@ -1,0 +1,100 @@
+{
+  "info": {
+    "_postman_id": "cd56e9db-9a7d-4f5b-a87e-391d5b8e4d76",
+    "name": "HelpDesk — parcours API",
+    "description": "Parcours de démonstration vérifié : santé, session utilisateur, matériel, ticket ciblé à tous, acceptation et résolution. Utilise uniquement les comptes locaux de démonstration.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081/api" },
+    { "key": "userEmail", "value": "demandeur@helpdesk.local" },
+    { "key": "userPassword", "value": "Demandeur123!" },
+    { "key": "technicianEmail", "value": "technicien@helpdesk.local" },
+    { "key": "technicianPassword", "value": "Technicien123!" },
+    { "key": "userToken", "value": "" },
+    { "key": "technicianToken", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "materialId", "value": "" },
+    { "key": "technicianId", "value": "" },
+    { "key": "ticketId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "01 — Santé API",
+      "request": { "method": "GET", "url": "{{baseUrl}}/health" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('API disponible (HTTP 200)', () => pm.response.to.have.status(200));", "pm.test('état UP', () => pm.expect(pm.response.json().status).to.eql('UP'));"], "type": "text/javascript" } }]
+    },
+    {
+      "name": "02 — Ouvrir session utilisateur",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{userEmail}}\",\n  \"motDePasse\": \"{{userPassword}}\",\n  \"resterConnecte\": false\n}" }, "url": "{{baseUrl}}/session" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('session utilisateur créée', () => pm.response.to.have.status(200));", "var data = pm.response.json();", "pm.expect(data.token).to.be.a('string').and.not.empty;", "pm.expect(data.role).to.eql('UTILISATEUR');", "pm.collectionVariables.set('userToken', data.token);"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "03 — Lister les catégories actives",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/categories?active=true" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('catégories actives disponibles', () => pm.response.to.have.status(200));", "var categories = pm.response.json();", "pm.expect(categories).to.be.an('array').that.is.not.empty;", "pm.collectionVariables.set('categoryId', categories[0].id);"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "04 — Lister le matériel de la catégorie",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/materiels?categorieId={{categoryId}}" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('matériels liés à la catégorie', () => pm.response.to.have.status(200));", "var materials = pm.response.json();", "pm.expect(materials).to.be.an('array').that.is.not.empty;", "pm.expect(materials[0].categorieId).to.eql(Number(pm.collectionVariables.get('categoryId')));", "pm.expect(materials[0].ficheTechnique).to.be.a('string').and.not.empty;", "pm.collectionVariables.set('materialId', materials[0].id);"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "04a — Créer un matériel de vérification",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Postman matériel temporaire\",\n  \"description\": \"Enregistrement temporaire supprimé à la fin de la collection.\",\n  \"ficheTechnique\": \"Fiche de test; état neuf.\",\n  \"categorieId\": {{categoryId}}\n}" }, "url": "{{baseUrl}}/materiels" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('matériel créé', () => pm.response.to.have.status(200));", "var material = pm.response.json();", "pm.expect(material.ficheTechnique).to.eql('Fiche de test; état neuf.');", "pm.collectionVariables.set('testMaterialId', material.id);"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "04b — Modifier la fiche du matériel",
+      "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"nom\": \"Postman matériel vérifié\",\n  \"description\": \"Donnée de contrôle mise à jour.\",\n  \"ficheTechnique\": \"Fiche de test mise à jour; version 2.\",\n  \"categorieId\": {{categoryId}}\n}" }, "url": "{{baseUrl}}/materiels/{{testMaterialId}}" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('matériel et fiche modifiés', () => pm.response.to.have.status(200));", "pm.expect(pm.response.json().ficheTechnique).to.eql('Fiche de test mise à jour; version 2.');"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "04c — Supprimer le matériel temporaire",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/materiels/{{testMaterialId}}" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('matériel temporaire supprimé', () => pm.response.to.have.status(204));"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "05 — Lister les techniciens sélectionnables",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/tickets/techniciens" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('techniciens disponibles', () => pm.response.to.have.status(200));", "var technicians = pm.response.json();", "pm.expect(technicians).to.be.an('array').that.is.not.empty;", "var selected = technicians.find(technician => technician.nomComplet === 'Yassine El Mansouri');", "pm.expect(selected, 'technicien de démonstration ciblé').to.exist;", "pm.collectionVariables.set('technicianId', selected.id);", "pm.collectionVariables.set('technicianIds', JSON.stringify([selected.id]));"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "06 — Créer un ticket adressé aux techniciens sélectionnés",
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"titre\": \"Essai Postman — prise en charge\",\n  \"description\": \"Ticket créé automatiquement par la collection Postman.\",\n  \"priorite\": \"NORMALE\",\n  \"categorieId\": {{categoryId}},\n  \"materielId\": {{materialId}},\n  \"techniciensCiblesIds\": {{technicianIds}}\n}" }, "url": "{{baseUrl}}/tickets" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('ticket créé (HTTP 201)', () => pm.response.to.have.status(201));", "var ticket = pm.response.json();", "pm.expect(ticket.statut).to.eql('NOUVEAU');", "pm.expect(ticket.materielId).to.eql(Number(pm.collectionVariables.get('materialId')));", "pm.expect(ticket.techniciensCiblesIds).to.have.lengthOf(JSON.parse(pm.collectionVariables.get('technicianIds')).length);", "pm.collectionVariables.set('ticketId', ticket.id);"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "07 — Ouvrir session technicien",
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"{{technicianEmail}}\",\n  \"motDePasse\": \"{{technicianPassword}}\",\n  \"resterConnecte\": false\n}" }, "url": "{{baseUrl}}/session" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('session technicien créée', () => pm.response.to.have.status(200));", "var data = pm.response.json();", "pm.expect(data.role).to.eql('TECHNICIEN');", "pm.collectionVariables.set('technicianToken', data.token);"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "08 — Le technicien voit le nouveau ticket",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }], "url": "{{baseUrl}}/tickets?statut=NOUVEAU" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('liste des tickets ouverts accessible', () => pm.response.to.have.status(200));", "var tickets = pm.response.json();", "pm.expect(tickets.some(t => t.id === Number(pm.collectionVariables.get('ticketId')))).to.eql(true);"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "09 — Accepter le ticket",
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }], "url": "{{baseUrl}}/tickets/{{ticketId}}/accepter" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('ticket accepté et mis en cours', () => pm.response.to.have.status(200));", "var ticket = pm.response.json();", "pm.expect(ticket.statut).to.eql('EN_COURS');", "pm.expect(ticket.dateDebut).not.to.be.null;"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "10 — Notification visible pour le demandeur",
+      "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/tickets/notifications" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('compteur de notification HTTP 200', () => pm.response.to.have.status(200));", "pm.expect(Number(pm.response.text())).to.be.greaterThan(0);"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "11 — Résoudre avec compte rendu",
+      "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{technicianToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"compteRendu\": \"Vérification Postman terminée; matériel contrôlé et incident résolu.\"\n}" }, "url": "{{baseUrl}}/tickets/{{ticketId}}/resoudre" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('ticket résolu', () => pm.response.to.have.status(200));", "var ticket = pm.response.json();", "pm.expect(ticket.statut).to.eql('RESOLU');", "pm.expect(ticket.dateResolution).not.to.be.null;"] , "type": "text/javascript" } }]
+    },
+    {
+      "name": "12 — Lire la fiche détail et son historique",
+      "item": [
+        { "name": "Détail ticket résolu", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/tickets/{{ticketId}}" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('détail final accessible', () => pm.response.to.have.status(200));", "pm.expect(pm.response.json().statut).to.eql('RESOLU');", "pm.expect(pm.response.json().dateDebut).not.to.be.null;"] , "type": "text/javascript" } }] },
+        { "name": "Historique contient la résolution", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{userToken}}" }], "url": "{{baseUrl}}/tickets/{{ticketId}}/historique" }, "event": [{ "listen": "test", "script": { "exec": ["pm.test('historique consultable', () => pm.response.to.have.status(200));", "var history = pm.response.json();", "pm.expect(history.some(h => h.typeEvenement === 'RESOLUTION' && h.commentaire.includes('matériel contrôlé'))).to.eql(true);"] , "type": "text/javascript" } }] }
+      ]
+    }
+  ]
+}

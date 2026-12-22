@@ -1,0 +1,9 @@
+Issue Type,Summary,Description,Priority,Labels,Component
+Story,"Parcours tickets, matériels et notifications","Finaliser et vérifier le parcours utilisateur du ticket avec matériel lié, choix des techniciens, acceptation, dates, notifications et résolution avec compte rendu.",High,"KAN-23,helpdesk",Tickets
+Story,"Couvrir les services backend avec JUnit","Ajouter des tests unitaires aux règles catégorie, matériel, session et workflow ticket. Utiliser H2 pour le test de contexte et archiver Surefire.",High,"tests,junit",Backend
+Story,"Vérifier le parcours API avec Postman","Créer et maintenir une collection Postman avec assertions sur santé, session, catégorie, matériel, tickets, notifications et historique; joindre JSON et JUnit XML Newman.",High,"tests,postman",API
+Story,"Publier le guide projet et les diagrammes","Documenter le démarrage local, l’architecture, l’API et les règles métier; ajouter les diagrammes de classes et cas d’utilisation.",Medium,"documentation",Docs
+Story,"Documenter les rapports et journaux","Décrire les commandes d’exécution, rapports Maven/Postman et collecte des journaux sans secrets.",Medium,"documentation,logs",Ops
+Technical Debt,"Remplacer les sessions locales de démonstration","Concevoir une authentification durable et des secrets gérés par environnement avant utilisation hors démonstration.",High,"security",Backend
+Technical Debt,"Ajouter des migrations de schéma","Versionner les changements de base et valider migration depuis base vide et base existante.",Medium,"database",Backend
+Bug,"Réduire les dépassements du budget CSS Angular","Ramener les feuilles CSS sous leur budget de production configuré.",Low,"ui,build",Frontend

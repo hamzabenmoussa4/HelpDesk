@@ -17,6 +17,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.Optional;
+import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
@@ -69,5 +70,31 @@ class TicketWorkflowTest {
         assertThrows(ResponseStatusException.class,
                 () -> service.resoudre(2L, new TraitementRequest("Solution"), "tech@test.local"));
         verify(ticket, never()).setStatut(any());
+    }
+
+    @Test
+    void unTechnicienNonCibleNePeutPasAccepter() {
+        var autreTechnicien = mock(Utilisateur.class);
+        when(autreTechnicien.getId()).thenReturn(8L);
+        when(ticket.getStatut()).thenReturn(StatutTicket.NOUVEAU);
+        when(ticket.getTechniciensCibles()).thenReturn(List.of(autreTechnicien));
+
+        assertThrows(ResponseStatusException.class, () -> service.accepter(2L, "tech@test.local"));
+        verify(ticket, never()).setTechnicienAssigne(any());
+    }
+
+    @Test
+    void technicienAffecteResoutEtAjouteLeCompteRendu() {
+        when(ticket.getStatut()).thenReturn(StatutTicket.EN_COURS);
+        when(ticket.getTechnicienAssigne()).thenReturn(tech);
+        when(ticket.getTechniciensCibles()).thenReturn(List.of());
+        when(ticket.getCategorie()).thenReturn(new Categorie("Réseau", ""));
+
+        service.resoudre(2L, new TraitementRequest("Routeur remplacé et connexion vérifiée."), "tech@test.local");
+
+        verify(ticket).setStatut(StatutTicket.RESOLU);
+        verify(ticket).setDateResolution(any());
+        verify(historiques).save(argThat(h -> h.getTypeEvenement().equals("RESOLUTION")
+                && h.getCommentaire().contains("Routeur remplacé")));
     }
 }
