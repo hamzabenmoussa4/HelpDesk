@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: helpdesk-config
+  namespace: helpdesk
+  labels:
+    app.kubernetes.io/part-of: helpdesk
+data:
+  SERVER_PORT: "8080"
+  POSTGRES_DB: "helpdesk_dev"
+  POSTGRES_PORT: "5432"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres-service.helpdesk.svc.cluster.local:5432/helpdesk_dev"
+  APP_SEED_ENABLED: "true"
